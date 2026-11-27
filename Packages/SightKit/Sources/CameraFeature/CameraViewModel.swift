@@ -24,6 +24,8 @@ public final class CameraViewModel {
     public private(set) var frameSize: CGSize = .zero
     public private(set) var metrics = PerformanceMetrics.zero
     public private(set) var cameraState = CameraState.idle
+    public private(set) var isTorchAvailable = false
+    public private(set) var isTorchOn = false
     /// Freezes the results (the preview keeps moving) so they can be read or copied.
     public private(set) var isPaused = false
     public var photo: PhotoAnalysis?
@@ -56,6 +58,13 @@ public final class CameraViewModel {
     }
 
     public var captureSession: AVCaptureSession? { camera.captureSession }
+    
+    #if DEBUG
+    /// Preview-only: sets a fixed live result so SwiftUI previews render without a camera.
+    public func previewLive(result: AnalysisResult?) {
+        self.result = result
+    }
+    #endif
 
     /// `false` for modes such as Cutout that work on a captured frame or a photo instead.
     public var isLiveMode: Bool { analyzers.isLive(mode) }
@@ -114,6 +123,10 @@ public final class CameraViewModel {
         if cameraState == .running || cameraState == .starting {
             cameraState = .idle
         }
+    }
+    
+    public func toggleTorch() {
+        isTorchOn = camera.toggleTorch()
     }
 
     public func select(_ newMode: AnalysisMode) {

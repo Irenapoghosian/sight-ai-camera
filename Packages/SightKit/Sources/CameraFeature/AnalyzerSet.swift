@@ -19,5 +19,6 @@ public struct AnalyzerSet: Sendable {
     /// Whether the mode runs on the live camera, or needs a captured frame or a photo.
     public func isLive(_ mode: AnalysisMode) -> Bool {
         live[mode] != nil
+         
     }
 }

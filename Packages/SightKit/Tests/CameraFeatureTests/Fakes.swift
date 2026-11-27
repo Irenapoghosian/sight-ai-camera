@@ -9,8 +9,11 @@ import XCTest
 final class FakeCamera: CameraSource, @unchecked Sendable {
     var allowsAccess = true
     var startError: Error?
+    var isTorchAvailable = false
+    var isTorchOn = false
     private(set) var startCount = 0
     private(set) var stopCount = 0
+    private(set) var toggleTorchCount = 0
 
     private let lock = NSLock()
     private var handler: (@Sendable (AnalysisImage) -> Void)?
@@ -31,8 +34,20 @@ final class FakeCamera: CameraSource, @unchecked Sendable {
 
     func stop() {
         stopCount += 1
+        isTorchOn = false
     }
-
+    
+    @discardableResult
+    func toggleTorch() -> Bool {
+        toggleTorchCount += 1
+        guard isTorchAvailable else {
+            isTorchOn = false
+            return false
+        }
+        isTorchOn.toggle()
+        return isTorchOn
+    }
+    
     func emit(_ image: AnalysisImage) {
         onFrame?(image)
     }

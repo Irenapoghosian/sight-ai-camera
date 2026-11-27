@@ -1,4 +1,5 @@
 import DesignSystem
+import Photos
 import SightCore
 import SwiftUI
 import UIKit
@@ -33,27 +34,90 @@ struct CutoutStickerView: View {
 /// "Subject lifted · 1 subject" and a Share button for the PNG sticker.
 struct CutoutSummary: View {
     let cutout: Cutout
-
+    
+    @State private var isSaving = false
+    @State private var didSave = false
+    @State private var saveCount = 0
+    @State private var saveError: String?
+    
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Label("Subject lifted", systemImage: "scissors")
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label("Subject lifted", systemImage: "scissors")
+                        .font(.subheadline.weight(.semibold))
+                    Text(cutout.summary)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                
+                Button {
+                    Task { await saveToPhotos() }
+                } label: {
+                    Label(
+                        didSave ? "Saved" : "Save",
+                        systemImage: didSave ? "checkmark" : "square.and.arrow.down"
+                    )
                     .font(.subheadline.weight(.semibold))
-                Text(cutout.summary)
+                    .contentTransition(.symbolEffect(.replace))
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.sightAccent)
+                .disabled(isSaving)
+                .sensoryFeedback(.success, trigger: saveCount)
+                
+                ShareLink(
+                    item: Sticker(image: cutout.image),
+                    preview: SharePreview("Sight sticker", image: Image(decorative: cutout.image.cgImage, scale: 1))
+                ) {
+                    Label("Share", systemImage: "square.and.arrow.up")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color.sightAccent)
+                .foregroundStyle(.black)
+            }
+            
+            if let saveError {
+                Text(saveError)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.red)
             }
-            Spacer()
-            ShareLink(
-                item: Sticker(image: cutout.image),
-                preview: SharePreview("Sight sticker", image: Image(decorative: cutout.image.cgImage, scale: 1))
-            ) {
-                Label("Share", systemImage: "square.and.arrow.up")
-                    .font(.subheadline.weight(.semibold))
+        }
+    }
+    
+    private func saveToPhotos() async {
+        isSaving = true
+        defer { isSaving = false }
+        saveError = nil
+        
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else {
+            saveError = "Allow photo library access in Settings to save stickers."
+            return
+        }
+        
+        guard let pngData = UIImage(cgImage: cutout.image.cgImage).pngData() else {
+            saveError = "Coundn't prepare sticker image."
+            return
+        }
+        
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                let request = PHAssetCreationRequest.forAsset()
+                let options = PHAssetResourceCreationOptions()
+                options.uniformTypeIdentifier = UTType.png.identifier
+                request.addResource(with: .photo, data: pngData, options: options)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Color.sightAccent)
-            .foregroundStyle(.black)
+            saveCount += 1
+            didSave = true
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                didSave = false
+            }
+        } catch {
+            saveError = "Coundn't save sticker to Photos."
         }
     }
 }

@@ -8,9 +8,12 @@ import SwiftUI
 private final class PreviewCamera: CameraSource, @unchecked Sendable {
     var captureSession: AVCaptureSession? { nil }
     var onFrame: (@Sendable (AnalysisImage) -> Void)?
+    var isTorchAvailable: Bool { false }
+    var isTorchOn: Bool { false }
     func requestAccess() async -> Bool { true }
     func start() async throws {}
     func stop() {}
+    @discardableResult func toggleTorch() -> Bool { false }
 }
 
 private struct PreviewAnalyzer: FrameAnalyzer {

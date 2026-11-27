@@ -8,10 +8,16 @@ public protocol CameraSource: AnyObject, Sendable {
     var captureSession: AVCaptureSession? { get }
     /// Called on a background queue for every frame, already upright.
     var onFrame: (@Sendable (AnalysisImage) -> Void)? { get set }
+    /// Whether the camera hardware supports a torch right now.
+    var isTorchAvailable: Bool { get }
+    /// Whether the torch is currently turned on.
+    var isTorchOn: Bool { get }
 
     func requestAccess() async -> Bool
     func start() async throws
     func stop()
+    /// Toggles the torch and returns the updated state (`true` when on).
+    @discardableResult func toggleTorch() -> Bool
 }
 
 public enum CameraError: LocalizedError, Equatable {

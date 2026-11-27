@@ -31,6 +31,10 @@ public struct DetectedObject: Equatable, Sendable {
         self.confidence = confidence
         self.boundingBox = boundingBox
     }
+    
+    public var id: String {
+        "\(label)-\(Int(boundingBox.minX * 1000))-\(Int(boundingBox.minY * 1000))"
+    }
 
     /// "diningtable" → "Dining table".
     public var displayName: String { ResultRules.displayName(for: label) }
@@ -69,7 +73,7 @@ public struct Cutout: Equatable, Sendable {
 }
 
 /// One line of text found in the image.
-public struct RecognizedText: Equatable, Sendable {
+public struct RecognizedText: Equatable, Sendable, Identifiable {
     public let string: String
     /// 0…1
     public let confidence: Float
@@ -80,6 +84,10 @@ public struct RecognizedText: Equatable, Sendable {
         self.string = string
         self.confidence = confidence
         self.boundingBox = boundingBox
+    }
+    
+    public var id: String {
+        "\(string)-\(Int(boundingBox.minX * 1000))-\(Int(boundingBox.minY * 1000))"
     }
 }
 
