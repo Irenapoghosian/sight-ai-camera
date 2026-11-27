@@ -36,7 +36,7 @@ final class FakeCamera: CameraSource, @unchecked Sendable {
         stopCount += 1
         isTorchOn = false
     }
-    
+
     @discardableResult
     func toggleTorch() -> Bool {
         toggleTorchCount += 1
@@ -47,7 +47,7 @@ final class FakeCamera: CameraSource, @unchecked Sendable {
         isTorchOn.toggle()
         return isTorchOn
     }
-    
+
     func emit(_ image: AnalysisImage) {
         onFrame?(image)
     }

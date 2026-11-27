@@ -85,13 +85,13 @@ final class ResultRulesTests: XCTestCase {
         XCTAssertEqual(ResultRules.readingOrder(lines).map(\.string), ["Hello", "world", "second line"])
         XCTAssertEqual(ResultRules.joinedText(lines), "Hello world\nsecond line")
     }
-    
+
     func testRowsGroupNearbyLinesAndSortLeftToRight() {
         let lines = [
             text("right", confidence: 0.95, minX: 0.6, minY: 0.7),
             text("left", confidence: 0.95, minX: 0.1, minY: 0.71),
         ]
-        
+
         let rows = ResultRules.rows(lines)
         XCTAssertEqual(rows.count, 1)
         XCTAssertEqual(rows.first?.map(\.string), ["left", "right"])
@@ -125,7 +125,6 @@ final class ResultRulesTests: XCTestCase {
         XCTAssertTrue(AnalysisResult.cutout(nil).isEmpty)
         XCTAssertFalse(AnalysisResult.cutout(Cutout(image: CutoutImage(first), subjectCount: 1)).isEmpty)
     }
-    
 
     // MARK: - Helpers
 

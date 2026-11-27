@@ -41,28 +41,28 @@ public final class CameraService: NSObject, CameraSource, @unchecked Sendable {
         default: return false
         }
     }
-    
+
     // MARK: - Torch
-    
+
     public var isTorchAvailable: Bool {
-        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for : .video, position: .back) else {
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
             return false
         }
         return device.hasTorch && device.isTorchAvailable
     }
-    
+
     public var isTorchOn: Bool {
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
             return false
         }
         return device.torchMode == .on
     }
-    
+
     @discardableResult
     public func toggleTorch() -> Bool {
         setTorch(enabled: !isTorchOn)
     }
-    
+
     @discardableResult
     private func setTorch(enabled: Bool) -> Bool {
         guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),

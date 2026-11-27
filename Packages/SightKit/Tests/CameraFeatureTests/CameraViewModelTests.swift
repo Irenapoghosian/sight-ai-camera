@@ -59,29 +59,29 @@ final class CameraViewModelTests: XCTestCase {
         XCTAssertEqual(camera.stopCount, 1)
         XCTAssertNil(camera.onFrame)
     }
-    
+
     func testToggleTorchUpdateStateWhenAvailable() async {
         camera.isTorchAvailable = true
         let model = makeModel()
         await model.start()
-        
+
         XCTAssertTrue(model.isTorchAvailable)
         XCTAssertFalse(model.isTorchOn)
-        
+
         model.toggleTorch()
         XCTAssertTrue(model.isTorchOn)
         XCTAssertEqual(camera.toggleTorchCount, 1)
-        
+
         model.stop()
         XCTAssertFalse(model.isTorchOn)
     }
-    
+
     func testStopDuringStartCancelsRunningState() async {
         let model = makeModel()
         let startTask = Task { await model.start() }
         model.stop()
         await startTask.value
-        
+
         XCTAssertEqual(model.cameraState, .idle)
         XCTAssertNil(camera.onFrame)
     }

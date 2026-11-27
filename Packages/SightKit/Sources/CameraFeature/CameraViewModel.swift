@@ -58,7 +58,7 @@ public final class CameraViewModel {
     }
 
     public var captureSession: AVCaptureSession? { camera.captureSession }
-    
+
     #if DEBUG
     /// Preview-only: sets a fixed live result so SwiftUI previews render without a camera.
     public func previewLive(result: AnalysisResult?) {
@@ -124,7 +124,7 @@ public final class CameraViewModel {
             cameraState = .idle
         }
     }
-    
+
     public func toggleTorch() {
         isTorchOn = camera.toggleTorch()
     }

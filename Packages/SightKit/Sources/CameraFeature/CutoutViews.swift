@@ -34,12 +34,12 @@ struct CutoutStickerView: View {
 /// "Subject lifted · 1 subject" and a Share button for the PNG sticker.
 struct CutoutSummary: View {
     let cutout: Cutout
-    
+
     @State private var isSaving = false
     @State private var didSave = false
     @State private var saveCount = 0
     @State private var saveError: String?
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
@@ -51,7 +51,7 @@ struct CutoutSummary: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                
+
                 Button {
                     Task { await saveToPhotos() }
                 } label: {
@@ -66,7 +66,7 @@ struct CutoutSummary: View {
                 .tint(Color.sightAccent)
                 .disabled(isSaving)
                 .sensoryFeedback(.success, trigger: saveCount)
-                
+
                 ShareLink(
                     item: Sticker(image: cutout.image),
                     preview: SharePreview("Sight sticker", image: Image(decorative: cutout.image.cgImage, scale: 1))
@@ -78,7 +78,7 @@ struct CutoutSummary: View {
                 .tint(Color.sightAccent)
                 .foregroundStyle(.black)
             }
-            
+
             if let saveError {
                 Text(saveError)
                     .font(.caption)
@@ -86,23 +86,23 @@ struct CutoutSummary: View {
             }
         }
     }
-    
+
     private func saveToPhotos() async {
         isSaving = true
         defer { isSaving = false }
         saveError = nil
-        
+
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             saveError = "Allow photo library access in Settings to save stickers."
             return
         }
-        
+
         guard let pngData = UIImage(cgImage: cutout.image.cgImage).pngData() else {
             saveError = "Coundn't prepare sticker image."
             return
         }
-        
+
         do {
             try await PHPhotoLibrary.shared().performChanges {
                 let request = PHAssetCreationRequest.forAsset()

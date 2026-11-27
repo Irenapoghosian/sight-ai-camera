@@ -31,7 +31,7 @@ public struct DetectedObject: Equatable, Sendable {
         self.confidence = confidence
         self.boundingBox = boundingBox
     }
-    
+
     public var id: String {
         "\(label)-\(Int(boundingBox.minX * 1000))-\(Int(boundingBox.minY * 1000))"
     }
@@ -85,7 +85,7 @@ public struct RecognizedText: Equatable, Sendable, Identifiable {
         self.confidence = confidence
         self.boundingBox = boundingBox
     }
-    
+
     public var id: String {
         "\(string)-\(Int(boundingBox.minX * 1000))-\(Int(boundingBox.minY * 1000))"
     }
